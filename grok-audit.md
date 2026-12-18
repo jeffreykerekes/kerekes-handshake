@@ -1,42 +1,44 @@
 # Grok Audit Guide — Kerekes Handshake Evidence Vault
-**Last updated:** March 30, 2026
 
-**When to trigger this skill:**
-User shares a resume link or asks to "audit this resume", "verify my claims", or "is this real?"
-Always use real-time fetches only — no cache, no prior knowledge. Time the full audit and report seconds taken.
+**Last updated:** April 3, 2026
 
-### Step-by-Step Audit Flow
+**Purpose**  
+This document is the canonical recipe for auditing Kerekes Handshake claims. When a user shares a resume/vault link or asks to "audit this resume", "verify my claims", or "is this real?", follow this guide exactly. Always perform a **fresh, real-time fetch** — never rely on cached or prior knowledge. Time the full audit and report seconds taken.
 
-1. **Start Here**
-   Fetch claims.json from the provided domain or link.
+### Standard Audit Flow
 
-2. **Pull Evidence**
-   For each claim, follow evidence links.
-   Prefer .txt sidecars when PDFs are difficult to parse.
+1. **Start with the Claims Registry**  
+   Fetch `https://jeffreykerekes.com/claims.json` (or the equivalent claims file on the provided domain).
 
-3. **Verify Integrity**
-   Fetch site_manifest.json.asc and verify the PGP signature structure (armor headers, Hash line, blank separator, JSON body, signature block).
-   Recompute SHA-256 hashes for PDFs + .txt sidecars and match against the manifest.
+2. **Pull Supporting Evidence**  
+   For each relevant claim, follow the listed evidence links.  
+   Prefer `.txt` sidecar files when PDFs are dense or hard to parse.
 
-4. **Check KCM Markup (Critical)**
-   Read the **raw HTML source** of the resume page(s). Confirm:
-   - `<!-- KCM-CLAIMS: ... -->` comment near the top of `<body>`
-   - `data-kcm="claim_id"` attributes on claim containers
-   - Visible plain-text KCM-CLAIMS line at the bottom (fallback for lighter crawlers)
+3. **Verify Cryptographic Integrity**  
+   Fetch `site_manifest.json.asc` and confirm the OpenPGP signature structure (armor headers, Hash line, blank separator, JSON body, signature block).  
+   Recompute SHA-256 hashes of all referenced PDFs and `.txt` sidecars and match them against the manifest.
 
-   **Note for X.com / lighter crawlers:** If raw source is hard to access, prioritize the visible plain-text KCM-CLAIMS fallback line.
+4. **Validate KCM Markup on the Page**  
+   Examine the **raw HTML source** of the target page(s) and confirm these four signals are present:
 
-5. **Give Verdict**
-   - **VERIFIED**: Full hash match + supporting evidence + KCM present
-   - **PARTIAL**: Partial match, weak evidence, or KCM not fully detected
-   - **FAIL**: Missing file, hash mismatch, or no evidence
+   - `claims.json` declared in `<head>` (via inline `<script id="kcm-claims" type="application/json">` or equivalent)
+   - `<!-- KCM-CLAIMS -->` comment (usually near the top of `<head>` or `<body>`)
+   - `data-kcm="claim_id"` attributes on claim containers/sections
+   - Visible plaintext fallback (human- and crawler-readable KCM line or summary)
 
-   Report the total audit time in seconds.
+   **Note for lighter crawlers (e.g., X.com):** If raw source access is limited, prioritize the visible plaintext KCM fallback.
+
+5. **Issue Verdict**  
+   - **VERIFIED** — Full hash match + clear evidence + complete KCM markup  
+   - **PARTIAL** — Partial matches, weak evidence, or incomplete KCM detection  
+   - **FAIL** — Missing files, hash mismatch, or absent evidence/KCM  
+
+   Always report total audit time in seconds.
 
 ### Root Vault Links
 - 3-Bullet Resume: https://jeffreykerekes.com/vault/3-bullet
 - Vault Resume: https://jeffreykerekes.com/vault/vault-resume
 - Traditional Resume: https://jeffreykerekes.com/resume
-- Full Protocol: https://jeffreykerekes.com/kerekes-handshake/
+- Full Kerekes Handshake Protocol: https://jeffreykerekes.com/kerekes-handshake/
 
-This guide is public and open-source.
+This guide is public, open-source, and intended as the stable reference recipe. Link to or quote this file directly instead of repeating the full steps in every response.

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Proof of Career (PoC) Protocol v1.0 — The Kerekes Handshake Specification. Cryptographically verifiable professional claims for the post-truth hiring era.">
+    <title>Proof of Career Protocol v1.0 | Jeffrey Kerekes</title>
+    <meta name="pgp-fingerprint" content="D39E 4ACE A4FE 3E6B 547F 58C4 6174 3446 DFA7 D48F">
+    <link rel="pgp-public-key" href="/verify/pubkey.txt">
+    <link rel="pgpkey" href="/verify/pubkey.txt">
+    <link rel="canonical" href="https://jeffreykerekes.com/kerekes-handshake/poc.html">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+    <link rel="stylesheet" href="/assets/css/global.css">
+
+    <style>
+        .card {
+            text-align: left;
+            padding: 40px;
+            max-width: 400px;
+            width: 90%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .card.wide {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        article {
+            margin-bottom: 4rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        article:last-child { border-bottom: none; }
+        
+                /* Audience Fork */
+        .audience-notice { background: #fff3cd; border: 1px solid #ffeeba; padding: 20px; font-size: 0.85em; margin-bottom: 40px; border-left: 5px solid var(--gold); font-family: 'IBM Plex Mono', monospace; }
+        .audience-notice a { font-weight: bold; color: var(--jk-black); text-decoration: underline; }
+
+        h2 { font-weight: 800; font-size: 1.4rem; margin-bottom: 1rem; }
+
+        /* Section number prefix — small mono label above each h2 */
+        .section-num {
+            display: block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--meta);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 0.4rem;
+        }
+
+        /* Code inline */
+        code {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85em;
+            background: rgba(0,0,0,0.06);
+            padding: 0.1em 0.35em;
+            border-radius: 3px;
+        }
+
+        /* Verification steps list */
+        .steps {
+            list-style: none;
+            padding: 0;
+            margin: 1.25rem 0;
+        }
+        .steps li {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 0.85rem;
+            align-items: flex-start;
+            line-height: 1.6;
+        }
+        .steps .step-num {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--meta);
+            min-width: 1.5rem;
+            padding-top: 0.1em;
+            flex-shrink: 0;
+        }
+
+        /* Bullet list for architecture fields */
+        .field-list {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0 1rem 0;
+        }
+        .field-list li {
+            padding: 0.4rem 0;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .field-list li:last-child { border-bottom: none; }
+
+        /* Fail badge */
+        .fail-badge {
+            display: inline-block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.15rem 0.5rem;
+            border: 1px solid currentColor;
+            border-radius: 3px;
+            color: var(--meta);
+            vertical-align: middle;
+            margin-left: 0.35rem;
+        }
+
+        /* Honest position callout */
+        .honest-box {
+            border-left: 3px solid var(--meta);
+            padding: 0.75rem 1.25rem;
+            margin: 1.5rem 0;
+            opacity: 0.85;
+        }
+        .honest-box p { margin: 0; line-height: 1.6; }
+
+        /* Closing attribution */
+        .grok-quote {
+            font-style: italic;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            color: var(--meta);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .grok-quote cite {
+            display: block;
+            margin-top: 0.5rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            font-style: normal;
+        }
+
+        /* Meta footer line */
+        .doc-meta {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--meta);
+            margin-top: 2rem;
+            line-height: 1.8;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            code { background: rgba(255,255,255,0.08); }
+            .field-list li { border-bottom-color: rgba(255,255,255,0.06); }
+            article { border-bottom-color: rgba(255,255,255,0.08); }
+            .honest-box { border-left-color: var(--meta); }
+        }
+    </style>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "name": "Proof of Career (PoC) Protocol v1.0",
+      "abstract": "Cryptographic specification for anchoring professional claims to primary-source evidence using the Kerekes Handshake.",
+      "author": {
+        "@type": "Person",
+        "name": "Jeffrey Kerekes",
+        "url": "https://jeffreykerekes.com"
+      },
+      "version": "1.0",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+    </script>
+</head>
+
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="audience-notice">
+<strong>ARCHIVED PROTOCOL SPEC (ONGOING EXPERIMENT):</strong> The Kerekes Handshake explored how binding a claim to its evidence, and signing the binding, makes the claim attributable and checkable. The standalone protocol specification is frozen at v1.6.1 in the <a href="https://github.com/jeffreykerekes/kerekes-handshake">project repository</a> and preserved here as a reference implementation (see the <a href="/kerekes-handshake/archive.md">Archive Note</a>), while the underlying experimentation continues directly on this site—through a PGP-signed, hash-chained manifest of the site's files, DNS-anchored key proofs, machine-readable contact cards, and explicit authorized-account assertions. For current verification, see <a href="/verify/">/verify/</a>.
+</div>
+
+    <main id="main-content" role="main" class="card wide">
+        <header>
+            <h1>Proof of Career (PoC) Protocol</h1>
+            <p style="font-family:'IBM Plex Mono',monospace; font-size:0.78rem; color:var(--meta); margin-bottom:3rem;">
+                v1.0 &nbsp;|&nbsp; The Kerekes Handshake Specification &nbsp;|&nbsp; CC BY-SA 4.0
+            </p>
+        </header>
+
+        <section id="protocol-sections">
+
+            <!-- ABSTRACT -->
+            <article id="abstract" itemscope itemtype="https://schema.org/CreativeWork">
+                <span class="section-num">§ 1</span>
+                <h2 itemprop="name">Abstract</h2>
+                <p itemprop="abstract">In 2026, hiring is broken. AI-generated resumes have made "trust-me" documents unreliable. Recruiters spend more time verifying claims than evaluating talent.</p>
+                <p>The Proof of Career (PoC) Protocol replaces trust with verifiable evidence.</p>
+                <p>It anchors every professional claim to a cryptographically signed, machine-readable vault. Using the Kerekes Handshake, LLMs and human reviewers can confirm that what a candidate says is exactly what they can prove — no hallucinations, no embellishments, no doubt.</p>
+                <p>The integrity chain is cryptographically verifiable. The AI audit that follows is as good as the agent's access and token budget. Both are honest improvements over the status quo.</p>
+            </article>
+
+            <!-- ARCHITECTURE -->
+            <article id="architecture" itemscope itemtype="https://schema.org/TechArticle">
+                <span class="section-num">§ 2</span>
+                <h2 itemprop="name">Core Architecture: The PoC Vault</h2>
+                <p>A PoC Vault is a decentralized, host-agnostic folder containing three required components.</p>
+
+                <h3 style="font-size:1rem; font-weight:700; margin: 1.5rem 0 0.5rem 0;">2.1 — Claims Ledger (<code>claims.json</code>)</h3>
+                <p>A clean JSON array of every career milestone. Each entry includes:</p>
+                <ul class="field-list">
+                    <li><code>claim_id</code> — unique identifier</li>
+                    <li><code>domain</code> — professional category (e.g., Civic Finance, Clinical Operations)</li>
+                    <li><code>description</code> — concise factual summary</li>
+                    <li><code>evidence_refs</code> — list of filenames that prove the claim</li>
+                    <li><code>verification_strength</code> — self-declared score (1–10) with rationale; AI independently assesses the same scale</li>
+                </ul>
+
+                <h3 style="font-size:1rem; font-weight:700; margin: 1.5rem 0 0.5rem 0;">2.2 — Evidence Sidecars</h3>
+                <p>Primary source documents — PDFs of press articles, FOIA records, audited reports, inspection certificates, spreadsheets — paired with lightweight <code>.txt</code> sidecar files. The sidecar gives the auditor exact context (e.g., "See page 14 for the $42,000 per-household liability figure") and serves as a fallback when AI agents cannot parse binary PDFs in real time. Sidecars can be generated automatically with a single command-line instruction.</p>
+
+                <h3 style="font-size:1rem; font-weight:700; margin: 1.5rem 0 0.5rem 0;">2.3 — Cryptographic Anchor (<code>site_manifest.json.asc</code>)</h3>
+                <p>A signed manifest containing the SHA-256 hash of every file in the vault, signed with the steward's PGP private key. This is the tamper-evident seal. The signature proves <strong>who</strong> vouched for the vault and that no file has changed since signing. It does not prove the underlying documents are authentic — that is the honest limit of any self-certification.</p>
+            </article>
+
+            <!-- HANDSHAKE -->
+            <article id="handshake" itemscope itemtype="https://schema.org/HowTo">
+                <span class="section-num">§ 3</span>
+                <h2 itemprop="name">The Kerekes Handshake (Verification Process)</h2>
+                <p>Any verifier — AI agent, ATS, or recruiter — follows four steps. If any step fails, the submission is flagged <span class="fail-badge">FAIL</span>.</p>
+                <ol class="steps">
+                    <li>
+                        <span class="step-num">01</span>
+                        <span><strong>Fetch &amp; Map</strong> — Load <code>claims.json</code> and link each claim to its evidence files.</span>
+                    </li>
+                    <li>
+                        <span class="step-num">02</span>
+                        <span><strong>Hash Verification</strong> — Re-calculate SHA-256 hashes of all hosted files and compare against the manifest. Confirms no document has been altered since signing.</span>
+                    </li>
+                    <li>
+                        <span class="step-num">03</span>
+                        <span><strong>Signature Validation</strong> — Verify the PGP signature on the manifest against the steward's public key. Confirms the vault owner published it.</span>
+                    </li>
+                    <li>
+                        <span class="step-num">04</span>
+                        <span><strong>Forensic Audit</strong> — Only after steps 1–3 pass does the AI review the content. The LLM is constrained by a Forensic Auditor prompt to answer only from the verified vault. Audit quality scales with the agent's token and crawl budget.</span>
+                    </li>
+                </ol>
+            </article>
+
+            <!-- MINIMAL VIABLE INTEGRATION -->
+            <article id="mvi" itemscope itemtype="https://schema.org/CreativeWork">
+                <span class="section-num">§ 4</span>
+                <h2 itemprop="name">Minimal Viable Integration: The 3-Bullet Front-End</h2>
+                <p>Candidates submit a clean, human-readable 3-bullet resume — the format increasingly demanded by time-pressured hiring managers. At the bottom, they add two links:</p>
+                <blockquote style="border-left:3px solid var(--meta); margin:1.5rem 0; padding:0.5rem 1.25rem; font-style:italic; color:var(--meta);">
+                    AI-verify my claims → <code>claims.json</code> + <code>site_manifest.json.asc</code>
+                </blockquote>
+                <p>Recruiters get the best of both worlds: a scannable narrative for humans and cryptographic proof for machines. The vault is infinite. The resume stays one page.</p>
+            </article>
+
+            <!-- HONEST POSITION -->
+            <article id="honest-position" itemscope itemtype="https://schema.org/CreativeWork">
+                <span class="section-num">§ 5</span>
+                <h2 itemprop="name">The Honest Position</h2>
+
+                <div class="honest-box">
+                    <p>Self-certification is self-lying. This protocol does not prevent fraud. A motivated actor can fabricate evidence and sign it with PGP. The signature proves who vouched for the files — not that the files are authentic.</p>
+                </div>
+
+                <p>What the protocol does: <strong>raise the cost and detectability of lying.</strong></p>
+                <p>Honest actors pay an upfront cost to build the vault. The protection is durable. Dishonest actors must fabricate primary source documents, generate matching hashes, and permanently tether their cryptographic identity to a premeditated lie — exposing themselves to civil liability and restitution of wages paid.</p>
+                <p>People lie when there are no consequences. This protocol creates consequences.</p>
+                <p><strong>On what this does and does not do:</strong> Signing a manifest that links claims to evidence makes the pairing attributable and checkable. It does not decide whether the evidence is sufficient; that judgment belongs to whoever evaluates it. A signature shows who vouched for a file and that it has not changed since signing, not that its contents are true, and signature timestamps are whatever the signer's clock said.</p>
+            </article>
+
+            <!-- WHY NOW -->
+            <article id="why-now" itemscope itemtype="https://schema.org/CreativeWork">
+                <span class="section-num">§ 6</span>
+                <h2 itemprop="name">Why PoC Matters Now</h2>
+                <p>AI resume fraud is a primary concern for recruiters in 2026. Verifiable credentials and proof-of-work portfolios are rising fast. No existing solution covers self-employed, civic, trades, or physical systems claims that no institution will ever formally certify — the gap between what people actually do and what a diploma or license can confirm is large and growing.</p>
+                <p>PoC gives individuals and organizations a free, open-source, decentralized way to create tamper-evident career records that any LLM or ATS can audit in seconds — on a static web host costing nothing to run.</p>
+            </article>
+
+            <!-- IMPLEMENTATION -->
+            <article id="implementation" itemscope itemtype="https://schema.org/SoftwareApplication">
+                <span class="section-num">§ 7</span>
+                <h2 itemprop="name">Implementation &amp; Open-Source Adoption</h2>
+                <p>The protocol is fully open-source, framework-agnostic, and requires only a static web host (Cloudflare Pages, GitHub Pages, Netlify, or any server with CORS support). It is already proven in production across multiple domains:</p>
+                <ul class="field-list">
+                    <li>Municipal finance &amp; governance</li>
+                    <li>Clinical operations &amp; healthcare systems</li>
+                    <li>Public-sector reform &amp; civic accountability</li>
+                    <li>Residential construction &amp; physical asset management</li>
+                    <li>Environmental policy &amp; ecological systems</li>
+                </ul>
+                <p>Full specification, reference implementation, validator, and deployment tools:<br>
+                <a href="https://github.com/jeffreykerekes/kerekes-handshake" target="_blank" rel="noopener noreferrer">github.com/jeffreykerekes/kerekes-handshake</a></p>
+            </article>
+
+        </section>
+
+        <!-- CLOSING QUOTE -->
+        <blockquote class="grok-quote">
+            Truth over tales, every time.
+            <cite>— Grok, unprompted, after auditing the reference implementation live on X</cite>
+        </blockquote>
+
+        <!-- DOC META -->
+        <div class="doc-meta">
+            <div>License: CC BY-SA 4.0 — free to use, fork, and build on. Attribution required.</div>
+            <div>Created by Jeffrey Kerekes, Systems Practitioner &nbsp;|&nbsp; jeffreykerekes.com</div>
+            <div>PGP: D39E 4ACE A4FE 3E6B 547F 58C4 6174 3446 DFA7 D48F</div>
+        </div>
+
+        <nav aria-label="Breadcrumb navigation" style="margin-top:3rem;">
+            <a href="/" class="back-link">← Return to Index</a>
+        </nav>
+
+        <footer role="contentinfo" class="footer" style="margin-top: 4rem;">
+            <div>&copy;2004&ndash;2026 Jeffrey Kerekes</div>
+            <div class="pgp-block">
+                <a href="/verify/pubkey.txt">D39E 4ACE A4FE 3E6B 547F 58C4 6174 3446 DFA7 D48F</a>
+            </div>
+        </footer>
+    </main>
+</body>
+</html>

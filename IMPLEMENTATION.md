@@ -130,7 +130,32 @@ curl -s https://[domain]/site_manifest.json.asc | gpg --verify
 **Re-sign the manifest** every time you add, remove, or modify an evidence file. An outdated manifest is a failed integrity check.
 
 ---
+## 6.5. Server-Level MIME Optimization (MANDATORY)
 
+To achieve "Cryptographic Closure," AI auditors must be able to read your 
+manifest as text. If your server misidentifies `.asc` files as binary, the 
+handshake will fail.
+
+### The _headers Configuration
+For Cloudflare Pages or Vercel, place a `_headers` file in your root directory:
+
+```text
+# Kerekes Handshake Protocol - MIME & CORS Fixes
+/site_manifest.json.asc
+  Content-Type: text/plain; charset=utf-8
+  Content-Disposition: inline
+  Access-Control-Allow-Origin: *
+
+/verify/pubkey.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/verify/pubkey.txt.asc
+  Content-Type: text/plain; charset=utf-8
+  Content-Disposition: inline
+  Access-Control-Allow-Origin: *
+
+---
 ## 7. AI Agent Discovery Infrastructure
 
 ### `openapi.yaml`

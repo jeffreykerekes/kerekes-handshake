@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kerekes Handshake — Vault Integrity Validator</title>
+	<meta name="pgp-fingerprint" content="D39E 4ACE A4FE 3E6B 547F 58C4 6174 3446 DFA7 D48F">
+	<link rel="pgp-public-key" href="/verify/pubkey.txt">  
+	<link rel="pgp-public-key-armored" href="/verify/pubkey.txt.asc">
+	<link rel="pgpkey" href="/verify/pubkey.txt">
+	<link rel="stylesheet" href="/assets/fonts/fonts.css">
+
   <style>
     :root {
       --bg: #f8f9fa;
@@ -16,7 +22,7 @@
       --fail-bg: #fdf0ef;
       --warn: #8a6000;
       --warn-bg: #fffbea;
-      --mono: 'JetBrains Mono', 'Courier New', monospace;
+      --mono: 'IBM Plex Mono', 'Courier New', monospace;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -31,7 +37,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'IBM Plex Sans', sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
@@ -110,6 +116,10 @@
       margin-bottom: 20px;
       min-height: 1.4em;
     }
+    
+            /* Audience Fork */
+        .audience-notice { background: #fff3cd; border: 1px solid #ffeeba; padding: 20px; font-size: 0.85em; margin-bottom: 40px; border-left: 5px solid var(--gold); font-family: 'IBM Plex Mono', monospace; }
+        .audience-notice a { font-weight: bold; color: var(--jk-black); text-decoration: underline; }
 
     .summary {
       display: none;
@@ -333,6 +343,11 @@
   </style>
 </head>
 <body>
+<p class="vault-tagline"><a href="/">← Back to Home</a></p>
+
+<div class="audience-notice">
+<strong>ARCHIVED PROTOCOL SPEC (ONGOING EXPERIMENT):</strong> The Kerekes Handshake explored how binding a claim to its evidence, and signing the binding, makes the claim attributable and checkable. The standalone protocol specification is frozen at v1.6.1 in the <a href="https://github.com/jeffreykerekes/kerekes-handshake">project repository</a> and preserved here as a reference implementation (see the <a href="/kerekes-handshake/archive.md">Archive Note</a>), while the underlying experimentation continues directly on this site—through a PGP-signed, hash-chained manifest of the site's files, DNS-anchored key proofs, machine-readable contact cards, and explicit authorized-account assertions. For current verification, see <a href="/verify/">/verify/</a>.
+</div>
 
 <header>
   <h1>Vault Integrity Validator</h1>

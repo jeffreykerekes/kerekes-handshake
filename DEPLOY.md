@@ -66,3 +66,35 @@ Running `./seal-and-deploy.sh` automatically creates:
 - `site_manifest.json.asc` (PGP-signed version of above)
 
 It does NOT create `claims.json` or any HTML files — those must exist first.
+
+### Update the **Rules** section to include the requirement for the `_headers` file.
+
+```markdown
+## Crucial: Machine-Readability (MIME Types)
+
+Standard servers often block AI from reading `.asc` files. 
+**You must include a `_headers` file at the root** with the configurations 
+found in `IMPLEMENTATION.md`. Without this, the AI auditor will trigger 
+an HTTP 415 error and the "Handshake" will fail to verify your identity.
+```
+---
+
+### 3. For `DEPLOY.md`
+*Insert this into the "Rules" or "Requirements" section.*
+
+```markdown
+## Crucial: The Identity-Header Rule
+
+The deployment script (`seal-and-deploy.sh`) now enforces **Step 0: Identity Validation**. 
+
+1. **Header Requirement:** All core HTML files (`index.html`, `resume.html`, etc.) 
+   MUST contain the following in the `<head>`:
+   `<meta name="pgp-fingerprint" content="YOUR_FINGERPRINT_HERE">`
+   `<link rel="pgp-public-key" href="/verify/pubkey.txt">`
+
+2. **Server Headers:** You must include the `_headers` file (as defined in 
+   `IMPLEMENTATION.md`) at the root. Without this, AI Auditors will return 
+   an **HTTP 415 Error**, breaking the cryptographic handshake.
+
+**The script will abort the deployment if these anchors are missing.**
+```

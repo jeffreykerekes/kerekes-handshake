@@ -1,4 +1,4 @@
-# Kerekes Handshake Specification v1.6
+# Kerekes Handshake (TM) Specification v1.6
 **A self-certifying evidence framework for claims that no third party will certify.**
 
 > *For the full whitepaper, see [Kerekes-Handshake-Whitepaper-Spec.pdf](./Kerekes-Handshake-Whitepaper-Spec.pdf). For technical implementation detail, see [IMPLEMENTATION.md](./IMPLEMENTATION.md). For domain-specific applications, see [USE_CASES.md](./USE_CASES.md).*

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kerekes Handshake™ | Full Protocol Spec & Forensic Terminal</title>
+    <meta name="pgp-fingerprint" content="D39E 4ACE A4FE 3E6B 547F 58C4 6174 3446 DFA7 D48F">
+	<link rel="pgp-public-key" href="/verify/pubkey.txt">
+	<link rel="pgp-public-key-armored" href="/verify/pubkey.txt.asc">
+	<link rel="pgpkey" href="/verify/pubkey.txt">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+    <style>
+        :root { --jk-red: #e63946; --jk-black: #1a1a1a; --jk-gray: #f4f4f4; --white: #ffffff; --gold: #ffc107; }
+        body { font-family: 'IBM Plex Sans', sans-serif; line-height: 1.6; color: var(--jk-black); max-width: 1000px; margin: 0 auto; padding: 40px 20px; background-color: var(--jk-gray); }
+        
+        header { border-bottom: 3px solid var(--jk-black); margin-bottom: 20px; padding-bottom: 10px; }
+        h1, h2, h3 { font-family: 'IBM Plex Mono', monospace; font-weight: 800; text-transform: uppercase; margin-top: 2.5em; }
+        h1 { margin-top: 0; }
+        .badge { font-size: 0.5em; background: var(--jk-red); color: #fff; padding: 3px 10px; vertical-align: middle; margin-left: 10px; border-radius: 2px; }
+        
+        /* Audience Fork */
+        .audience-notice { background: #fff3cd; border: 1px solid #ffeeba; padding: 20px; font-size: 0.85em; margin-bottom: 40px; border-left: 5px solid var(--gold); font-family: 'IBM Plex Mono', monospace; }
+        .audience-notice a { font-weight: bold; color: var(--jk-black); text-decoration: underline; }
+
+        /* Forensic Terminal Section */
+        .terminal-interface { background: var(--white); border: 2px solid var(--jk-black); padding: 35px; margin-bottom: 50px; box-shadow: 12px 12px 0px rgba(0,0,0,0.1); position: relative; }
+        .help-trigger { position: absolute; top: 25px; right: 25px; width: 24px; opacity: 0.4; cursor: help; transition: 0.2s; }
+        .help-trigger:hover { opacity: 1; transform: scale(1.1); }
+        .manifesto-display { font-family: 'IBM Plex Mono', monospace; background: #fafafa; border: 1px solid #ddd; padding: 20px; font-size: 0.85em; white-space: pre-wrap; margin-bottom: 25px; min-height: 200px; border-left: 4px solid var(--jk-black); }
+
+        .control-row { display: flex; gap: 15px; margin-bottom: 35px; }
+        .btn { border: none; padding: 18px 28px; font-weight: 800; cursor: pointer; text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; flex: 1; transition: 0.2s; }
+        .btn-primary { background: var(--jk-black); color: var(--white); }
+        .btn-secondary { background: transparent; border: 2px solid var(--jk-black); color: var(--jk-black); }
+        
+        /* Presets Grid - 4 Columns */
+        .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .preset-card { background: #fff; border: 1px solid #ccc; padding: 18px; cursor: pointer; transition: 0.2s; font-family: 'IBM Plex Mono', monospace; }
+        .preset-card:hover { border-color: var(--jk-red); box-shadow: 5px 5px 0 var(--jk-red); }
+        .preset-card h4 { margin: 0 0 8px 0; font-size: 0.75em; color: var(--jk-red); }
+        .preset-card p { font-size: 0.7em; margin: 0; color: #555; line-height: 1.4; }
+
+        /* Documentation & Specs */
+        .doc-body { background: #fff; padding: 50px; border: 1px solid #ddd; margin-top: 50px; }
+        .philosophy-callout { font-size: 1.3rem; font-weight: 800; border-left: 6px solid var(--jk-red); padding: 15px 25px; margin: 3rem 0; color: var(--jk-red); background: #fffafa; font-family: 'IBM Plex Mono', monospace; }
+        
+        /* SVG Diagram Frame */
+        .diagram-frame { margin: 3rem 0; background: #fff; border: 1px solid #eee; padding: 20px; text-align: center; }
+        .diagram-frame img { max-width: 100%; height: auto; }
+
+        /* L1-L2-L3 Architecture */
+        .arch-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 3rem 0; }
+        .arch-box { border: 1px solid #eee; padding: 20px; background: #fdfdfd; font-family: 'IBM Plex Mono', monospace; }
+        .arch-box h3 { margin-top: 0; font-size: 0.8em; color: var(--jk-red); }
+        .arch-box p { font-size: 0.85em; margin: 0; }
+
+        /* KCM & Assets */
+        .code-well { font-family: 'IBM Plex Mono', monospace; background: #1a1a1a; color: #00ff41; padding: 25px; font-size: 0.85em; overflow-x: auto; margin: 2rem 0; border-radius: 4px; }
+        
+        /* Asset Section Refined */
+        .validator-hero-wrapper { margin-bottom: 25px; } /* Added separation */
+        .validator-hero { display: block; width: 100%; padding: 20px; background: var(--jk-red); color: white; text-align: center; font-family: 'IBM Plex Mono', monospace; font-weight: 800; text-decoration: none; font-size: 1.1rem; transition: 0.2s; border: 2px solid var(--jk-red); }
+        .validator-hero:hover { background: var(--jk-black); border-color: var(--jk-black); }
+
+        .asset-hub { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-family: 'IBM Plex Mono', monospace; }
+        .asset-hub li a { display: block; padding: 12px; border: 1px solid #ddd; text-decoration: none; color: #333; font-size: 0.7em; font-weight: bold; text-align: center; height: 100%; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .asset-hub li a:hover { border-color: var(--jk-red); color: var(--jk-red); background: #fff; }
+
+        footer { border-top: 3px solid var(--jk-black); margin-top: 80px; padding: 40px 0; font-size: 0.75rem; font-family: 'IBM Plex Mono', monospace; }
+        .status-table { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .status-cell { border: 1px solid #ddd; padding: 12px; background: #fff; }
+        .label { display: block; font-weight: 800; font-size: 0.6rem; color: #999; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Kerekes Handshake™ <span class="badge">v1.6_Frozen</span></h1>
+        <p>The Systems Practitioner’s Framework for Forensic Credibility.</p>
+    </header>
+
+<div class="audience-notice">
+<strong>ARCHIVED PROTOCOL SPEC (ONGOING EXPERIMENT):</strong> The Kerekes Handshake explored how binding a claim to its evidence, and signing the binding, makes the claim attributable and checkable. The standalone protocol specification is frozen at v1.6.1 in the <a href="https://github.com/jeffreykerekes/kerekes-handshake">project repository</a> and preserved here as a reference implementation (see the <a href="/kerekes-handshake/archive.md">Archive Note</a>), while the underlying experimentation continues directly on this site—through a PGP-signed, hash-chained manifest of the site's files, DNS-anchored key proofs, machine-readable contact cards, and explicit authorized-account assertions. For current verification, see <a href="/verify/">/verify/</a>.
+</div>
+
+    <div class="audience-notice">
+        <strong>DEVELOPER TERMINAL:</strong> Full technical specification. 
+        Recruiters: Use the streamlined audit utility at 
+        <a href="https://jeffreykerekes.com/verify/about-this-site">jeffreykerekes.com/verify/about-this-site</a>.
+    </div>
+
+    <section class="terminal-interface">
+        <h2>01. Forensic Audit Terminal</h2>
+        <p>Interface directly with the evidence vault. Select a profile to load a manifesto, then launch the machine-to-machine audit.</p>
+
+        <div class="manifesto-display" id="manifestoText">
+SYSTEM ROLE: Forensic HR Auditor.
+PROTOCOL: Kerekes Handshake v1.6.FROZEN
+STAKEHOLDER: Jeffrey Kerekes.
+TASK: Perform a full audit of all claims in /claims.json.
+- Fetch artifacts (.pdf/.txt) for all listed systems.
+- Validate integrity via /site_manifest.json.asc.
+VERDICT: Provide a forensic summary of professional integrity.</div>
+
+        <div class="control-row">
+            <button class="btn btn-primary" id="grokBtn">Launch Grok Audit (Auto-Copy)</button>
+            <button class="btn btn-secondary" id="copyBtn">Copy Protocol</button>
+        </div>
+
+       <h3>Audit Profiles</h3>
+        <div class="preset-grid">
+            <div class="preset-card audit-preset" data-task="Does the evidence in /evidence/ actually support the claims on this resume? Flag anything that looks overstated.">
+                <h4>Full Credibility</h4>
+                <p>Complete cross-check of narrative vs. artifact layer.</p>
+            </div>
+            <div class="preset-card audit-preset" data-task="Examine the 'Civic Systems' claims. Cross-reference municipal records against site_manifest hashes.">
+                <h4>Civic Forensic</h4>
+                <p>Focus on governance reform and forensic accounting.</p>
+            </div>
+            <div class="preset-card audit-preset" data-task="Audit the clinical throughput claim. Verify database expansion from 44 to 79 hospitals.">
+                <h4>Clinical Systems</h4>
+                <p>Verification of real-time regional data network claims.</p>
+            </div>
+            <div class="preset-card audit-preset" data-task="Run an integrity check. Verify that artifact hashes match the PGP-signed manifest.">
+                <h4>Crypto Check</h4>
+                <p>SHA-256 validation of raw evidence artifacts.</p>
+            </div>
+        </div>
+    </section>
+
+    <article class="doc-body">
+        <h2>02. Technical Architecture</h2>
+        
+        <div class="diagram-frame">
+            <img src="/kerekes-handshake/kerekes_handshake_diagram.svg" alt="Kerekes Handshake Architecture Diagram">
+        </div>
+
+        <p class="philosophy-callout">
+            Legacy: Claim → Trust | Handshake: Claim → Evidence → Verification
+        </p>
+
+        <div class="arch-container">
+            <div class="arch-box">
+                <h3>L1: Narrative</h3>
+                <p>Human layer (Resume). Claims are tagged with Semantic Anchors (data-kcm).</p>
+            </div>
+            <div class="arch-box">
+                <h3>L2: Registry</h3>
+                <p>Machine layer (claims.json). An index that maps IDs to evidence file URIs.</p>
+            </div>
+            <div class="arch-box">
+                <h3>L3: Integrity</h3>
+                <p>Crypto layer (PGP). SHA-256 hashes signed by the stakeholder key.</p>
+            </div>
+        </div>
+
+        <h3>The KCM Wrapper Standard</h3>
+        <p>The <strong>Kerekes Compliance Mark (KCM)</strong> links a visual assertion to the evidence layer via structured metadata wrappers.</p>
+        <pre class="code-well">
+&lt;!-- KCM_VERIFY: [CLAIM_ID] | REF: /claims.json#ID --&gt;
+&lt;!-- SHA256: [HASH_STRING] --&gt;
+&lt;!-- FALLBACK: .txt sidecar required for all .pdf artifacts --&gt;</pre>
+
+        <h3>The Future of Resumes</h3>
+        <p>As AI makes keyword optimization ubiquitous, the value of unverified text drops to zero. The Kerekes Handshake transforms a resume from a marketing document into a <strong>verified terminal of professional data</strong>. It moves identity from self-assertion to auditable truth.</p>
+    </article>
+
+    <section>
+        <h2>03. Protocol Assets & Validation</h2>
+        
+        <div class="validator-hero-wrapper">
+            <a href="https://jeffreykerekes.com/kerekes-handshake/validator" class="validator-hero">
+                LAUNCH VAULT INTEGRITY VALIDATOR [L2/L3 CHECK]
+            </a>
+        </div>
+
+        <ul class="asset-hub">
+            <li><a href="/claims.json">claims.json</a></li>
+            <li><a href="/site_manifest.json.asc">manifest.asc</a></li>
+            <li><a href="/verify/pubkey.txt">PGP Pubkey</a></li>
+            <li><a href="https://github.com/jeffreykerekes/kerekes-handshake">GitHub Repo</a></li>
+            <li><a href="/kerekes-handshake/SPEC.md">SPEC.md</a></li>
+            <li><a href="/kerekes-handshake/README.md">README.md</a></li>
+            <li><a href="/kerekes-handshake/USE_CASES.md">Use Cases</a></li>
+            <li><a href="/kerekes-handshake/CLAUDE_QUICKSTART.md">Claude Start</a></li>
+            <li><a href="/kerekes-handshake/archive.md">Archive Note</a></li>
+        </ul>
+    </section>
+        <section class="lineage">
+        <h2>Lineage and Acknowledgment</h2>
+        <p>This work sits in a shared, cooperative experiment in online digital veracity: how a person proves, from primary documents, that a domain, a key, and a body of claims belong together. Practitioners whose patterns this site follows and learns from include Yarmo Mackenbach (Keyoxide and the Ariadne identity proofs), Molly White (explicit anti-impersonation registries), Filippo Valsorda (transparency-logged cryptographic releases), Gwern Branwen (archival durability and epistemic care), and Aaron Parecki and Tantek &Ccedil;elik (IndieWeb, the personal domain as identity). Each goes deeper in one direction; this site combines their patterns at small scale, with zero server-side state.</p>
+    </section>
+
+    <footer>
+        <div class="status-table">
+            <div class="status-cell"><span class="label">IDENTITY</span>D39E 4ACE...D48F</div>
+            <div class="status-cell"><span class="label">LICENSE</span>CC BY-SA 4.0</div>
+            <div class="status-cell"><span class="label">STATUS</span>v1.6_FROZEN</div>
+            <div class="status-cell"><span class="label">BUILD</span>2026-03-23</div>
+        </div>
+        <p>&copy; 2026 Jeffrey Kerekes | Systems Practitioner | Columbia University Trained</p>
+    </footer>
+
+<script>
+        // 1. Wire up the preset buttons
+        document.querySelectorAll('.audit-preset').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const task = e.currentTarget.getAttribute('data-task');
+                const box = document.getElementById('manifestoText');
+                box.innerText = `SYSTEM ROLE: Forensic HR Auditor.\nPROTOCOL: Kerekes Handshake v1.6.\nSTAKEHOLDER: Jeffrey Kerekes.\nTASK: ${task}\nVERDICT: Provide a forensic summary of professional integrity.`;
+            });
+        });
+
+        // 2. Wire up the Grok launch button
+        async function launchGrok() {
+            const text = document.getElementById('manifestoText').innerText;
+            try { await navigator.clipboard.writeText(text); } catch (e) {}
+            window.open(`https://grok.com/?q=${encodeURIComponent(text)}`, '_blank');
+        }
+        document.getElementById('grokBtn').addEventListener('click', launchGrok);
+
+        // 3. Wire up the Copy button
+        async function copyProtocol() {
+            const btn = document.getElementById('copyBtn');
+            const text = document.getElementById('manifestoText').innerText;
+            await navigator.clipboard.writeText(text);
+            btn.innerText = 'COPIED TO CLIPBOARD';
+            setTimeout(() => btn.innerText = 'COPY PROTOCOL', 2000);
+        }
+        document.getElementById('copyBtn').addEventListener('click', copyProtocol);
+    </script>
+
+</body>
+</html>

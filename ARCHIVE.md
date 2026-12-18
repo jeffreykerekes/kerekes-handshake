@@ -14,7 +14,7 @@ The technology was always the replaceable part. The conversion requires a commit
 
 The protocol specification was published in March 2026 ([whitepaper v1.6.1](https://github.com/jeffreykerekes/kerekes-handshake), released CC BY-SA 4.0) and ran as a reference implementation on this site through 2026. The standalone specification is now frozen at v1.6.1 in the [project repository](https://github.com/jeffreykerekes/kerekes-handshake), and the original reference pages are preserved here as an archived experiment.
 
-The underlying practice continues directly on this site without the external protocol layer: a PGP-signed, hash-chained manifest of every file, DNS-anchored key proofs, machine-readable contact cards, and explicit authorized-account assertions. For current verification, see [jeffreykerekes.com/verify/](https://jeffreykerekes.com/verify/).
+The underlying practice [continues directly on this site](https://jeffreykerekes.com/verify/architecture.md) without the external protocol layer: a PGP-signed, hash-chained manifest of every file, DNS-anchored key proofs, machine-readable contact cards, and explicit authorized-account assertions. For current verification, see [jeffreykerekes.com/verify/](https://jeffreykerekes.com/verify/).
 
 ## Lineage and acknowledgment
 
